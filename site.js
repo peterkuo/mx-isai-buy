@@ -1,8 +1,8 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Only allow automatic reload when the user has not edited inputs from defaults.
 function canApplyUpdate() {
-  return count === 0;
+  return typeof isDirty === 'undefined' ? true : !isDirty;
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||

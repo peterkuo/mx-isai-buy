@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,78 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A)-class MX-only es + en languages, complete labels and primary language fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'es']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['es-MX', 'en-US']), 'es');
+  assert.equal(detectLanguage(['es-419', 'en']), 'es');
+  assert.equal(detectLanguage(['en-GB', 'es']), 'en');
+  assert.equal(detectLanguage(['pl-PL', 'es']), 'en');
+  assert.equal(detectLanguage(['zh-TW', 'es']), 'en');
+  assert.equal(detectLanguage([], 'es-MX'), 'es');
+});
+
+test('LAW_META, data-region="MX", and ISAI + Notaría centavo accuracy', () => {
+  const indexHtml = read('index.html');
+  assert.match(indexHtml, /data-region="MX"/);
+  assert.equal(calc.LAW_META.region, 'MX');
+  assert.equal(calc.LAW_META.taxYear, '2025-2026');
+  assert.ok(calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue && calc.LAW_META.authority && calc.LAW_META.officialUrl);
+
+  // UTC reviewDue expiry checks (DST-immune)
+  assert.equal(calc.isReviewDueExpired(Date.UTC(2026, 11, 28)), false);
+  assert.equal(calc.isReviewDueExpired(Date.UTC(2027, 0, 1)), true);
+  assert.equal(calc.isReviewDueExpired(Date.UTC(2027, 0, 2)), true);
+
+  // CDMX Art. 113 Band G: $3,500,000 MXN
+  // 153,821.12 + (3,500,000 - 2,975,728.35) * 0.06185 = 153,821.12 + 32,426.20 = 186,247.32
+  const cdmx35 = calc.calculateStateClosing({ stateId: 'cdmx', priceMxn: 3_500_000 });
+  assert.equal(cdmx35.band, 'G');
+  assert.equal(cdmx35.isaiC, 18_624_732);
+  assert.equal(cdmx35.notaryFeeC, 4_200_000); // 1.2% of 3.5M = 42,000
+  assert.equal(cdmx35.notaryIvaC, 672_000);   // 16% of 42,000 = 6,720
+  assert.equal(cdmx35.rppFeeC, 700_000);      // 0.2% of 3.5M = 7,000
+  assert.equal(cdmx35.certsC, 1_200_000);     // 12,000 MXN
+  assert.equal(
+    cdmx35.isaiC + cdmx35.notaryFeeC + cdmx35.notaryIvaC + cdmx35.rppFeeC + cdmx35.certsC,
+    cdmx35.totalClosingC
+  );
+
+  // CDMX Art. 113 Band K (> $55,059,877.22 MXN)
+  const cdmx60 = calc.calculateStateClosing({ stateId: 'cdmx', priceMxn: 60_000_000 });
+  assert.equal(cdmx60.band, 'K');
+  assert.equal(cdmx60.isaiC, 398_124_415);
+
+  // Nuevo León 3.0% flat
+  const nl = calc.calculateStateClosing({ stateId: 'nl', priceMxn: 4_000_000 });
+  assert.equal(nl.isaiC, 12_000_000); // $120,000 MXN
+
+  // Highest-of-3 taxable base rule (cadastral > purchase price)
+  const highCad = calc.calculateStateClosing({ stateId: 'nl', priceMxn: 2_000_000, cadastralMxn: 3_000_000 });
+  assert.equal(highCad.baseSource, 'cadastral');
+  assert.equal(highCad.effectiveBaseC, 300_000_000);
+  assert.equal(highCad.isaiC, 9_000_000); // 3% of 3M
+  assert.equal(highCad.totalCashNeededC, 200_000_000 + highCad.totalClosingC);
+
+  // Co-ownership 50%
+  const half = calc.calculateStateClosing({ stateId: 'nl', priceMxn: 4_000_000, sharePct: 50 });
+  assert.equal(half.isaiC, 6_000_000); // 50% of 120,000 = 60,000
+  assert.equal(half.purchaseShareC, 200_000_000);
+
+  // Zero / negative / NaN boundaries
+  const zero = calc.calculateStateClosing({ stateId: 'cdmx', priceMxn: 0 });
+  assert.equal(zero.totalClosingC, 0);
+  assert.equal(zero.isaiC, 0);
+  assert.equal(calc.clampMxn(-100), 0);
+  assert.equal(calc.clampMxn(NaN, 1234), 1234);
+
+  // 5-state compare
+  const cmp = calc.compareStates({ priceMxn: 3_500_000 });
+  assert.deepEqual(cmp.map(r => r.config.stateId), ['cdmx', 'nl', 'jal', 'qroo', 'yuc']);
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +169,7 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -180,7 +240,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
       port.postMessage(10);
     }};
     const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', isDirty:busy,
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
     assert.equal(hint.dataset.text,'updates');
@@ -200,13 +260,11 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names cover all 18 languages', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.deepEqual(Object.keys(names).sort(),
+    'en zh-TW zh-CN ja ko es pt fr de it ru tr ar hi bn id vi th'.split(' ').sort());
+  validateDirectoryNames(names, 'mx-isai-buy');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{

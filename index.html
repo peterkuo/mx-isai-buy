@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="MX">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="mx-isai-buy — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Mexico state property transfer tax (ISAI) and Escrituración / Notaría closing cost estimator for CDMX, Nuevo León, Jalisco, Quintana Roo, and Yucatán.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="mx-isai-buy">
-  <meta property="og:description" content="mx-isai-buy — a simple offline counter for phones, tablets and desktops.">
-  <title>mx-isai-buy</title>
+  <meta property="og:title" content="MX Property ISAI &amp; Notary">
+  <meta property="og:description" content="Offline calculator for Mexico ISAI progressive &amp; state transfer taxes plus notary honoraria, 16% IVA, and RPP registry costs.">
+  <title>MX Property ISAI &amp; Notary</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,29 +25,239 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">mx-isai-buy</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="MX">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">MX Property ISAI &amp; Notary</strong>
+          <span class="region-badge" data-text="regionBadge">MX Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="help" type="button" aria-label="Help &amp; Tax Rules" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
+      <svg class="banner-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r="0.8"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <div class="mobile-tabs" role="tablist" aria-label="View mode">
+      <button id="tabEstimate" type="button" class="mobile-tab" role="tab" aria-selected="true" data-tab="estimate" data-text="tabEstimate">Calculator</button>
+      <button id="tabCompare" type="button" class="mobile-tab" role="tab" aria-selected="false" data-tab="compare" data-text="tabCompare">5-State Compare</button>
+    </div>
+
+    <div id="workspace" class="workspace" data-mobile-tab="estimate">
+      <section id="panelInputs" class="card controls-card">
+        <div class="field">
+          <span class="label" data-text="stateLabel">State / Jurisdiction</span>
+          <div class="state-grid" role="group" aria-label="State presets">
+            <button type="button" class="seg-btn" data-state="cdmx" aria-pressed="true">
+              <strong data-text="stateCdmx">CDMX</strong>
+              <small data-text="stateCdmxSub">Art. 113 prog.</small>
+            </button>
+            <button type="button" class="seg-btn" data-state="nl" aria-pressed="false">
+              <strong data-text="stateNl">Nuevo León</strong>
+              <small data-text="stateNlSub">3.0% flat</small>
+            </button>
+            <button type="button" class="seg-btn" data-state="jal" aria-pressed="false">
+              <strong data-text="stateJal">Jalisco</strong>
+              <small data-text="stateJalSub">~2.0% std.</small>
+            </button>
+            <button type="button" class="seg-btn" data-state="qroo" aria-pressed="false">
+              <strong data-text="stateQroo">Quintana Roo</strong>
+              <small data-text="stateQrooSub">~3.0% mun.</small>
+            </button>
+            <button type="button" class="seg-btn" data-state="yuc" aria-pressed="false">
+              <strong data-text="stateYuc">Yucatán</strong>
+              <small data-text="stateYucSub">~2.0% est.</small>
+            </button>
+            <button type="button" class="seg-btn" data-state="custom" aria-pressed="false">
+              <strong data-text="stateCustom">Other / Custom</strong>
+              <small data-text="stateCustomSub">Custom %</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="priceInput" class="label" data-text="priceLabel">Purchase price (MXN)</label>
+          <div class="stepper">
+            <button id="priceDown" type="button" aria-label="Decrease by 250k MXN">−250k</button>
+            <div class="input-box">
+              <span class="prefix" aria-hidden="true">$</span>
+              <input id="priceInput" size="1" type="number" inputmode="decimal" min="0" max="500000000" step="50000" value="3500000">
+              <span class="suffix" aria-hidden="true">MXN</span>
+            </div>
+            <button id="priceUp" type="button" aria-label="Increase by 250k MXN">+250k</button>
+          </div>
+          <small id="baseNote" class="muted num"></small>
+          <div class="preset-row" role="group" aria-label="Quick property prices">
+            <button type="button" class="preset-btn" data-preset="1500000">$1.5M</button>
+            <button type="button" class="preset-btn" data-preset="2500000">$2.5M</button>
+            <button type="button" class="preset-btn" data-preset="3500000">$3.5M</button>
+            <button type="button" class="preset-btn" data-preset="5000000">$5M</button>
+            <button type="button" class="preset-btn" data-preset="8000000">$8M</button>
+            <button type="button" class="preset-btn" data-preset="15000000">$15M</button>
+          </div>
+        </div>
+
+        <details id="advancedOptions" class="advanced-box">
+          <summary>
+            <span data-text="advancedSummary">Taxable base, co-ownership &amp; notary fees</span>
+            <small id="advancedMeta" class="num" dir="ltr"></small>
+          </summary>
+          <div class="advanced-grid">
+            <div class="field">
+              <label for="cadastralInput" class="label" data-text="cadastralLabel">Cadastral value (Boleta Predial, MXN)</label>
+              <div class="input-box">
+                <span class="prefix" aria-hidden="true">$</span>
+                <input id="cadastralInput" size="1" type="number" inputmode="decimal" min="0" max="500000000" step="50000" value="0">
+              </div>
+            </div>
+            <div class="field">
+              <label for="appraisalInput" class="label" data-text="appraisalLabel">Commercial appraisal (Avalúo, MXN)</label>
+              <div class="input-box">
+                <span class="prefix" aria-hidden="true">$</span>
+                <input id="appraisalInput" size="1" type="number" inputmode="decimal" min="0" max="500000000" step="50000" value="0">
+              </div>
+            </div>
+            <div class="field">
+              <label for="shareInput" class="label" data-text="shareLabel">Ownership share (%)</label>
+              <div class="input-box">
+                <input id="shareInput" size="1" type="number" inputmode="decimal" min="1" max="100" step="1" value="100">
+                <span class="suffix" aria-hidden="true">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="customIsaiInput" class="label" data-text="isaiOverrideLabel">Custom ISAI rate (%)</label>
+              <div class="input-box">
+                <input id="customIsaiInput" size="1" type="number" inputmode="decimal" min="0" max="15" step="0.1" value="2.5">
+                <span class="suffix" aria-hidden="true">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="notaryPctInput" class="label" data-text="notaryPctLabel">Notary fee (% + 16% IVA)</label>
+              <div class="input-box">
+                <input id="notaryPctInput" size="1" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="1.2">
+                <span class="suffix" aria-hidden="true">%</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="rppPctInput" class="label" data-text="rppPctLabel">Public Registry RPP (%)</label>
+              <div class="input-box">
+                <input id="rppPctInput" size="1" type="number" inputmode="decimal" min="0" max="3" step="0.05" value="0.2">
+                <span class="suffix" aria-hidden="true">%</span>
+              </div>
+            </div>
+            <div class="field span-full">
+              <label for="certsInput" class="label" data-text="certsLabel">Appraisal &amp; certificates (MXN)</label>
+              <div class="input-box">
+                <span class="prefix" aria-hidden="true">$</span>
+                <input id="certsInput" size="1" type="number" inputmode="decimal" min="0" max="500000" step="500" value="12000">
+                <span class="suffix" aria-hidden="true">MXN</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section id="panelResults" class="card results-card" aria-live="polite">
+        <div id="heroSummary" class="hero-block">
+          <div class="hero-head">
+            <span class="label" data-text="heroLabel">Est. Closing Costs (Escrituración)</span>
+            <span id="statusPill" class="status-pill">CDMX · Art. 113 Band G</span>
+          </div>
+          <div class="hero-metric">
+            <output id="heroOutput" dir="ltr">$0.00 MXN</output>
+          </div>
+          <div id="heroSub" class="sub-metric" dir="ltr"></div>
+
+          <div class="breakdown-grid">
+            <div class="bd-cell">
+              <span data-text="bdIsaiLabel">ISAI Transfer Tax</span>
+              <strong id="bdIsaiVal" class="num accent-text" dir="ltr">$0</strong>
+              <small id="bdIsaiSub" class="num"></small>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdNotaryLabel">Notary + 16% IVA</span>
+              <strong id="bdNotaryVal" class="num" dir="ltr">$0</strong>
+              <small id="bdNotarySub" class="num"></small>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdRppLabel">RPP &amp; Certificates</span>
+              <strong id="bdRppVal" class="num" dir="ltr">$0</strong>
+              <small id="bdRppSub" class="num"></small>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdTotalLabel">Property + Closing</span>
+              <strong id="bdTotalVal" class="num" dir="ltr">$0</strong>
+              <small id="bdTotalSub" class="num"></small>
+            </div>
+          </div>
+        </div>
+
+        <div id="compareSection" class="compare-block">
+          <div class="compare-head">
+            <span class="label" data-text="compareHeading">5-State ISAI &amp; Closing Comparison (MXN)</span>
+            <small class="muted" data-text="compareHint">Tap a state to apply its preset</small>
+          </div>
+          <div class="compare-cols" aria-hidden="true">
+            <span data-text="colState">State</span>
+            <span data-text="colIsai">ISAI</span>
+            <span data-text="colTotal">Est. Closing</span>
+            <span data-text="colRate">Eff. %</span>
+          </div>
+          <div id="compareBody" class="compare-list" role="group" aria-label="State comparison"></div>
+        </div>
+
+        <div id="actionsRow" class="action-row">
+          <button id="copySummary" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy</span>
+          </button>
+          <button id="printSheet" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5"/><rect x="6" y="14" width="12" height="7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>
+            <span data-text="printSheet">Print A4</span>
+          </button>
+          <button id="share" type="button" class="btn-secondary" data-role="share">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.9l7.4-4.3M8.3 13.1l7.4 4.3"/></svg>
+            <span data-text="share">Share</span>
+          </button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+        </div>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Mexico 2025–2026 ISAI &amp; Escrituración Rules</h3>
+      <p data-text="rulesIsaiNote"></p>
+      <p data-text="rulesStateNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +279,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +289,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

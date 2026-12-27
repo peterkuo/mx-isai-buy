@@ -20,6 +20,10 @@
 - 依主要用途評估裝置及實體鍵盤，手持工具頂部重要文字與控制項保留安全區外的額外間距。實測 Safari、主畫面、直橫向與工具列伸縮。保留對應測試，修改排版時一併驗證。
 - 公開收錄的工具發布前填妥 `tools/directory-names.json` 的 18 個當地名稱，繁簡中文均須含中文，不用專案代號或英文整批代填，並在 README 放入已核對的公開目錄連結。私人案只登記本機。公開工具每次存檔並發布都要自動同步 GitHub 公開 webApps 目錄與 Local 測試清單。已收錄工具純版號更新依 R023 從共用庫執行 `node tools/publish-app.mjs <資料夾> --publish`，由程式同步、分別驗收並讀取 JSON 回條。已發布只補同步用 `--sync`，不另喚醒 AI。新收錄及文案變更另行核對。
 
-## 本專案特有需求
+## 本專案特有規範與地區標記（MX / (A) 類硬地區限定）
 
-由接手 AI 依需求填入。
+- **地區分類**：本專案屬於 `webapp-kit/languages.md` 定義之 **(A) 類硬法規／硬格式地區限定 App**，地區代碼（ISO 3166-1 alpha-2）為 **`MX`**（Mexico），公開清單 `webApps` 投遞標記為 `data-region="MX"`。
+- **語系政策（Beta 期）**：開發與 Beta 期依 `languages.md` 暫提供墨西哥官方語系（`es`）與英文（`en`），其餘首選語系自動回退至 `en`；依 `R127` 將 `#language` 收折進「？」彈窗頂端，維持手機頂列單行 `≤ 56px`。`tools/directory-names.json` 已填齊全部 18 語系簡短名稱並註明適用墨西哥（MX）。轉正式版（移除 `Beta`）前依 `languages.md` 補齊全 18 語系 UI 與 Persona QA。
+- **目前版號狀態**：首版標記為 `v001 · Beta`（`version.js` 為 `v001`，頁首低調純文字顯示 `v001 · Beta by TaiOne`）。
+- **法規常數與免責底線（R130）**：`calc.js` 導出標準 `LAW_META`（`region: 'MX'`、`taxYear: '2025-2026'`、`reviewDue: '2027-01-01'`），系統日期超過 `reviewDue` 時顯示低調黃條提醒並保持開放試算；主結果區與「？」均齊備免責三要素。
+- **雙導流按鈕（R110 / R053）**：`#moreApps` 固定放「？」彈窗底部（`#feedback` 旁），主頁絕不放置；`#share`（`data-role="share"`）依 R053 置於主頁結果與 5 州對比表下方高動機處。
