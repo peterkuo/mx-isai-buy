@@ -62,3 +62,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs mx-isai-buy
 - **待辦（GH 單線解耦）**：**待 GH 發布員統一建倉（`peterkuo/mx-isai-buy`，Public）、推送 `main`、啟用 GitHub Pages（`main` `/` 根目錄）與投遞 `directory-queue`（標註 `data-region="MX"`、`Beta` 標籤）**。
 - **預計 Pages 正式網址**：`https://peterkuo.github.io/mx-isai-buy/`
 - **Local 測試清單**：已透過 `catalog.mjs --add mx-isai-buy "MX Property ISAI & Notary"` 登記。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-28T01:09:25.424Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/mx-isai-buy（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/mx-isai-buy/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs mx-isai-buy --sync --queue` 投遞至 `webApps` 待合批收錄。
