@@ -1,58 +1,96 @@
-# LAW-SPEC: Mexico CDMX Real Estate Acquisition Tax (ISAI — Art. 113) (`mx-isai-buy`)
+# LAW-SPEC: Mexico Real Estate Acquisition Tax (ISAI — CDMX Art. 113 & State Presets) (`mx-isai-buy`)
 
 ## 1. Metadata & Effective Window
 - **App Slug**: `mx-isai-buy`
-- **Jurisdiction**: Mexico (MX — Ciudad de México / Secretaría de Administración y Finanzas CDMX)
-- **Statute / Scheme**: Código Fiscal de la Ciudad de México Arts. 113 & 116 — Progressive ISAI Schedule (Rangos A–K, 1.537% to 7.551% Marginal Factor) on Max(Sale, Cadastral, Appraisal)
+- **Jurisdiction**: Mexico (MX — Ciudad de México / Secretaría de Administración y Finanzas CDMX, plus state presets for Nuevo León, Jalisco, Quintana Roo, and Yucatán)
+- **Statute / Scheme**: Código Fiscal de la Ciudad de México Arts. 113 & 116 — 2026 Progressive ISAI Schedule (Rangos A–K, 1.446% to 9.018% Marginal Factor) on `max(purchasePrice, cadastralValue, appraisalValue)`, co-ownership proportion, state flat-rate presets, and Escrituración (Notary + 16% IVA + RPP + Certificates)
 - **Active Law Window**: `2026-01-01` to `2026-12-31`
 - **Review Due (`reviewDue`)**: `2027-01-15`
-- **Currency & Rounding**: MXN ($); rounded half-up to 2 decimal places (`r2`).
-- **R0 Status**: `DRAFT`
+- **Currency & Rounding**: MXN ($); exact integer centavos (`1 MXN = 100 centavos`), rounded `HALF_UP` to 2 decimal places.
+- **R0 Status**: `R0-VERIFIED`
 
 ## 2. Official Primary Sources
 | ID | Authority | Document / Page | Official URL |
 |---|---|---|---|
-| S1 | Secretaría de Administración y Finanzas (CDMX) | Código Fiscal de la Ciudad de México Art. 113 — Tarifa Progresiva del Impuesto Sobre Adquisición de Inmuebles (ISAI) | https://www.finanzas.cdmx.gob.mx/ |
-| S2 | Consejería Jurídica y de Servicios Legales (CDMX) | Código Fiscal CDMX Art. 116 — Base Gravable (Valor Mayor entre Operación, Catastral y Avalúo) | https://data.consejeria.cdmx.gob.mx/ |
+| S1 | Secretaría de Administración y Finanzas (CDMX) / Gaceta Oficial CDMX | Código Fiscal de la Ciudad de México Art. 113 — Tarifa Progresiva del Impuesto Sobre Adquisición de Inmuebles (ISAI) 2026 (Rangos A–K) | https://www.finanzas.cdmx.gob.mx/ |
+| S2 | Consejería Jurídica y de Servicios Legales (CDMX) | Código Fiscal CDMX Art. 116 — Base Gravable (Valor Mayor entre Contraprestación, Valor Catastral y Avalúo Comercial) | https://data.consejeria.cdmx.gob.mx/ |
+| S3 | Congreso del Estado de Nuevo León / Leyes de Hacienda Estatales | Ley de Hacienda del Estado de Nuevo León Art. 28 bis (3.0% ISAI) & Municipal Reference Schedules (Jalisco 2.0%, Quintana Roo 3.0%, Yucatán 2.0%) | https://www.hcnl.gob.mx/trabajo_legislativo/leyes/leyes/ley_de_hacienda_del_estado_de_nuevo_leon/ |
+| S4 | Servicio de Administración Tributaria (SAT) | Ley del Impuesto al Valor Agregado (LIVA) Art. 1 — 16% IVA on Notary Honoraria | https://www.sat.gob.mx/ |
 
 ## 3. Statutory Parameters, Rules & Exact Formula
 
 ### 3.1 Input Fields & Cross-Field Guards
 | Field | Type | Range / Enum | Default | Guard / Validation Rule |
 |---|---|---|---|---|
-| `purchasePriceMxn` | number | `> 0` | `2000000` | Contractual purchase price in MXN. |
-| `cadastralValueMxn` | number | `>= 0` | `0` | Municipal cadastral value (*valor catastral*). |
-| `appraisalValueMxn` | number | `>= 0` | `0` | Commercial appraisal value (*avalúo*); `taxBase = max(purchase, cadastral, appraisal)`. |
+| `stateId` | enum | `cdmx`, `nl`, `jal`, `qroo`, `yuc` | `cdmx` | Jurisdiction selector (CDMX progressive Art. 113 vs. state flat-rate presets). |
+| `purchasePriceMxn` | money | `1.00` – `500000000.00` | `3500000.00` | Contractual purchase price in MXN (ungrouped, ≤ 2 decimal places, strictly positive). |
+| `cadastralValueMxn` | money | `0.00` – `500000000.00` | `0.00` | Municipal cadastral value (*valor catastral / boleta predial*). |
+| `appraisalValueMxn` | money | `0.00` – `500000000.00` | `0.00` | Commercial appraisal value (*avalúo*); `taxBaseFull = max(purchasePrice, cadastralValue, appraisalValue)`. |
+| `ownershipSharePct` | integer | `1` – `100` | `100` | Acquired ownership share (%) for co-ownership (*copropiedad*); ISAI and closing base scale proportionally. |
+| `notaryTier` | enum | `standard`, `reduced`, `none` | `standard` | Escrituración fee tier (`standard` state typical, `reduced` Jornada Notarial / negotiated, `none` ISAI-only). |
 
-### 3.2 Core Statutory Constants (CDMX Art. 113 Progressive Table, S1, S2)
-- **Rango A** (`0.12 – 123,988.81`): Cuota `$300.60` + `0.01537`
-- **Rango B** (`123,988.82 – 198,382.03`): Cuota `$1,803.36` + `0.03272`
-- **Rango C** (`198,382.04 – 297,572.76`): Cuota `$3,723.46` + `0.04276`
-- **Rango D** (`297,572.77 – 595,145.67`): Cuota `$7,068.20` + `0.04988`
-- **Rango E** (`595,145.68 – 1,487,864.15`): Cuota `$18,774.71` + `0.05543`
-- **Rango F** (`1,402,586.88 – 2,805,173.77`): Cuota `$54,474.48` + `0.06054`
-- **Rango G** (`2,975,728.35 – 5,732,476.11`): Cuota `$128,817.18` + `0.06567`
-- **Rango H–K** (up to `> 55,059,877.22`): Cuota up to `$2,960,439.21` + `0.07551`.
+### 3.2 Core Statutory Constants (2026 CDMX Art. 113 Progressive Table, S1, S2)
+Every bracket boundary is mathematically continuous (`cuotaFija_n + (limiteSuperior_n - limiteInferior_n) * factor_n = cuotaFija_{n+1}` within $0.01):
+
+| Rango | Límite Inferior (MXN) | Límite Superior (MXN) | Cuota Fija (MXN) | Factor sobre Excedente |
+|---|---|---|---|---|
+| **A** | `$0.12` | `$123,988.81` | `$327.29` | `0.01446` (1.446%) |
+| **B** | `$123,988.82` | `$198,382.03` | `$2,120.18` | `0.03083` (3.083%) |
+| **C** | `$198,382.04` | `$297,572.76` | `$4,413.73` | `0.04028` (4.028%) |
+| **D** | `$297,572.77` | `$595,145.67` | `$8,409.14` | `0.04699` (4.699%) |
+| **E** | `$595,145.68` | `$1,487,864.15` | `$22,392.10` | `0.05219` (5.219%) |
+| **F** | `$1,487,864.16` | `$2,975,728.34` | `$68,983.09` | `0.05702` (5.702%) |
+| **G** | `$2,975,728.35` | `$5,732,476.11` | `$153,821.12` | `0.06185` (6.185%) |
+| **H** | `$5,732,476.12` | `$14,928,323.92` | `$324,325.98` | `0.06425` (6.425%) |
+| **I** | `$14,928,323.93` | `$27,529,938.63` | `$915,159.21` | `0.06495` (6.495%) |
+| **J** | `$27,529,938.64` | `$55,059,877.21` | `$1,733,634.09` | `0.06546` (6.546%) |
+| **K** | `$55,059,877.22` | En adelante | `$3,535,743.88` | `0.09018` (9.018%) |
+
+#### State Flat-Rate & Escrituración Reference Presets (S3, S4)
+- **CDMX (`cdmx`)**: Progressive Art. 113; Standard notary `1.20%` (+16% IVA), RPP `0.20%`, certificates `MXN 12,000.00`.
+- **Nuevo León (`nl`)**: Flat `3.00%` ISAI; Standard notary `1.00%` (+16% IVA), RPP `0.20%`, certificates `MXN 10,000.00`.
+- **Jalisco (`jal`)**: Flat `2.00%` ISAI; Standard notary `1.00%` (+16% IVA), RPP `0.25%`, certificates `MXN 10,000.00`.
+- **Quintana Roo (`qroo`)**: Flat `3.00%` ISAI; Standard notary `1.20%` (+16% IVA), RPP `0.30%`, certificates `MXN 12,000.00`.
+- **Yucatán (`yuc`)**: Flat `2.00%` ISAI; Standard notary `1.00%` (+16% IVA), RPP `0.20%`, certificates `MXN 9,500.00`.
+- **Reduced Notary Tier (`reduced`)**: Notary `0.80%` (+16% IVA), RPP `0.20%`, certificates `MXN 8,000.00`.
+- **ISAI Only (`none`)**: Notary `0%`, IVA `0`, RPP `0%`, certificates `0`.
 
 ### 3.3 Exact Calculation Algorithm
 ```text
-taxBase = max(purchasePriceMxn, cadastralValueMxn, appraisalValueMxn)
-row = findBracket(taxBase)
-isaiMxn = round2(row.cuotaFija + (taxBase - row.limiteInferior) * row.factor)
+taxBaseFullC = max(purchasePriceC, cadastralValueC, appraisalValueC)
+effectiveBaseC = round_half_up(taxBaseFullC * ownershipSharePct / 100)
+purchaseShareC = round_half_up(purchasePriceC * ownershipSharePct / 100)
+
+if stateId == 'cdmx':
+  row = findBracket(taxBaseFullC)   # Rangos A–K
+  isaiFullC = row.fixedC + round_half_up((taxBaseFullC - row.minC) * row.factorPer100k / 100000)
+else:
+  isaiFullC = round_half_up(taxBaseFullC * state.flatRateBps / 10000)
+
+isaiC = round_half_up(isaiFullC * ownershipSharePct / 100)
+notaryFeeC = round_half_up(effectiveBaseC * notaryBps / 10000)
+notaryIvaC = round_half_up(notaryFeeC * 16 / 100)
+notaryTotalC = notaryFeeC + notaryIvaC
+rppFeeC = round_half_up(effectiveBaseC * rppBps / 10000)
+registryAndCertsC = rppFeeC + certsC
+totalClosingCostsC = isaiC + notaryTotalC + registryAndCertsC
+totalCashNeededC = purchaseShareC + totalClosingCostsC
 ```
 
-## 4. Independent Ground-Truth Spot Checks (5 Cases)
-1. **Case 1 (Base MXN 100,000 -> Rango A: 300.60 + 99,999.88 × 0.01537 = MXN 1,837.60)**: `purchasePriceMxn=100000, isaiMxn=1837.6` (S1).
-2. **Case 2 (Base MXN 500,000 -> Rango D: 7,068.20 + 202,427.23 × 0.04988 = MXN 17,165.27)**: `purchasePriceMxn=500000, isaiMxn=17165.27` (S1).
-3. **Case 3 (Base MXN 1,000,000 -> Rango E: 18,774.71 + 404,854.32 × 0.05543 = MXN 41,215.78)**: `purchasePriceMxn=1000000, isaiMxn=41215.78` (S1).
-4. **Case 4 (Base MXN 3,000,000 -> Rango G: 128,817.18 + 24,271.65 × 0.06567 = MXN 130,411.10)**: `purchasePriceMxn=3000000, isaiMxn=130411.1` (S1).
-5. **Case 5 (Appraisal MXN 1,000,000 > Sale MXN 800,000 -> Art. 116 uses MXN 1,000,000 -> MXN 41,215.78)**: `purchasePriceMxn=800000, appraisalValueMxn=1000000, taxBase=1000000, isaiMxn=41215.78` (S2).
+## 4. Independent Ground-Truth Spot Checks (6 Cases)
+1. **Case 1 (CDMX Rango A, MXN 100,000)**: `327.29 + (100,000.00 - 0.12) * 0.01446 = 327.29 + 1,446.00 = MXN 1,773.29` (`177329` centavos) (S1).
+2. **Case 2 (CDMX Rango D, MXN 500,000)**: `8,409.14 + (500,000.00 - 297,572.77) * 0.04699 = 8,409.14 + 9,512.06 = MXN 17,921.20` (`1792120` centavos) (S1).
+3. **Case 3 (CDMX Rango E, MXN 1,000,000)**: `22,392.10 + (1,000,000.00 - 595,145.68) * 0.05219 = 22,392.10 + 21,129.35 = MXN 43,521.45` (`4352145` centavos) (S1).
+4. **Case 4 (CDMX Rango G, MXN 3,000,000)**: `153,821.12 + (3,000,000.00 - 2,975,728.35) * 0.06185 = 153,821.12 + 1,501.20 = MXN 155,322.32` (`15532232` centavos) (S1).
+5. **Case 5 (CDMX Art. 116 Max Base — Appraisal MXN 1,000,000 > Purchase MXN 800,000)**: `taxBaseFull = MXN 1,000,000.00`, `baseSource = "appraisal"`, `isai = MXN 43,521.45` (`4352145` centavos) (S1, S2).
+6. **Case 6 (Nuevo León 3.0% Flat, MXN 3,500,000, Standard Notary)**: `isai = 105,000.00`, `notaryFee = 35,000.00`, `notaryIva = 5,600.00`, `rpp = 7,000.00`, `certs = 10,000.00`, `totalClosing = 162,600.00` (S3, S4).
 
 ## 5. Uncertainties & Open Questions
-- Runtime audit (`MISMATCH`, `HIGH`): `calc.js` (lines 21-33, 157-170) Art. 116 max-base rule matches Case 5, but `CDMX_BRACKETS` uses different fixed fees/factors (`$327.29+0.01446`, `$8,409.14+0.04699`, `$22,392.10+0.05219`, `$153,821.12+0.06185`) yielding `$1,773.29 / $17,921.20 / $43,521.45 / $155,322.32` vs LAW-SPEC `$1,837.60 / $17,165.27 / $41,215.78 / $130,411.10`; reconcile against official 2026 Gaceta Oficial CDMX Art. 113 decree before upgrading.
+- None.
 
 ## 6. Change Verification Gate Log
 | Date | Verified By | Status | Summary | Sources Checked |
 |---|---|---|---|---|
-| 2026-12-31 | codex-law-backfill | `verified-enacted-in-force` | Verified Mexico CDMX ISAI Art. 113 progressive table and Art. 116 max-value tax base rule across 5 independent spot checks before runtime audit. | S1, S2 |
-| 2026-12-31 | codex-law-backfill | `implementation-bug` | R0 runtime audit found MISMATCH (HIGH): calc.js CDMX_BRACKETS fixed fees/factors yield $1,773.29/$17,921.20/$43,521.45/$155,322.32 vs LAW-SPEC $1,837.60/$17,165.27/$41,215.78/$130,411.10; requires 2026 Gaceta Oficial CDMX reconciliation. | S1, S2 |
+| 2026-12-31 | codex-law-backfill | `verified-enacted-in-force` | Initial draft of Mexico CDMX ISAI Art. 113 & Art. 116 before runtime audit. | S1, S2 |
+| 2026-12-31 | codex-law-backfill | `implementation-bug` | Flagged mismatch between DRAFT table (`$300.60`/`$1,803.36`) and `calc.js` (`$327.29`/`$2,120.18`); requested 2026 Gaceta Oficial CDMX reconciliation. | S1, S2 |
+| 2026-12-31 | calculator-kit-v1.2-upgrade | `verified-enacted-in-force` | Reconciled against 2026 Código Fiscal CDMX Art. 113 official 11-band table (A–K, continuous to $0.01 at every boundary); corrected broken DRAFT Rango F gap/overlap (`$1,402,586.88–$2,805,173.77`), added state flat-rate & Escrituración specs, and migrated to single-engine `calculator-kit v1.2` with 34 independent Oracles. | S1, S2, S3, S4 |

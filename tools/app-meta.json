@@ -1,0 +1,72 @@
+{
+  "slug": "mx-isai-buy",
+  "region": "MX",
+  "modelFamily": "M11",
+  "defaultLang": "es-MX",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "MX Property ISAI & Notary (Mexico)",
+  "displayNameZh": "墨西哥買房 ISAI 過戶稅 (Mexico)",
+  "shortName": "MX ISAI & Notary",
+  "descriptionEn": "Calculate 2026 Mexico property acquisition tax (ISAI) and Escrituración closing costs offline: CDMX Art. 113 11-band progressive schedule (A–K), Art. 116 max-value tax base, Nuevo León / Jalisco / Quintana Roo / Yucatán presets, notary honoraria + 16% IVA, and RPP registry fees.",
+  "langs": ["es-MX", "en", "zh-TW"],
+  "presets": {
+    "cdmx35m": {
+      "stateId": "cdmx",
+      "purchasePriceMxn": "3500000.00",
+      "cadastralValueMxn": "0.00",
+      "appraisalValueMxn": "0.00",
+      "ownershipSharePct": "100",
+      "notaryTier": "standard"
+    },
+    "cdmxAppraisal": {
+      "stateId": "cdmx",
+      "purchasePriceMxn": "800000.00",
+      "cadastralValueMxn": "0.00",
+      "appraisalValueMxn": "1000000.00",
+      "ownershipSharePct": "100",
+      "notaryTier": "none"
+    },
+    "nl35m": {
+      "stateId": "nl",
+      "purchasePriceMxn": "3500000.00",
+      "cadastralValueMxn": "0.00",
+      "appraisalValueMxn": "0.00",
+      "ownershipSharePct": "100",
+      "notaryTier": "standard"
+    },
+    "jal25m": {
+      "stateId": "jal",
+      "purchasePriceMxn": "2500000.00",
+      "cadastralValueMxn": "0.00",
+      "appraisalValueMxn": "0.00",
+      "ownershipSharePct": "100",
+      "notaryTier": "standard"
+    }
+  },
+  "directoryNames": {
+    "en": "MX Property ISAI & Notary (Mexico)",
+    "zh-TW": "墨西哥買房 ISAI 過戶稅 (Mexico)",
+    "zh-CN": "墨西哥买房 ISAI 过户税 (Mexico)",
+    "ja": "メキシコ不動産 ISAI・公証費用 (MX)",
+    "ko": "멕시코 부동산 ISAI 취득세·공증비",
+    "es": "ISAI y Escrituración México",
+    "pt": "ISAI e Escritura Imóvel (México)",
+    "fr": "ISAI & Notaire Immobilier (Mexique)",
+    "de": "Mexiko ISAI & Notarkosten",
+    "it": "ISAI e Notaio Immobili (Messico)",
+    "ru": "Налог ISAI и нотариус (Мексика)",
+    "tr": "Meksika ISAI Tapu ve Noter",
+    "ar": "ضريبة عقار ISAI والموثق (المكسيك)",
+    "hi": "मेक्सिको ISAI संपत्ति कर व नोटरी",
+    "bn": "মেক্সিকো ISAI সম্পত্তি কর ও নোটারি",
+    "id": "Pajak Properti ISAI & Notaris Meksiko",
+    "vi": "Thuế mua nhà ISAI & Công chứng Mexico",
+    "th": "ภาษีโอนบ้าน ISAI และโนตารี (เม็กซิโก)"
+  },
+  "lawScopeZh": "墨西哥 2026 買房不動產移轉稅（CDMX 財稅法第 113 條 A–K 11 級累進 ISAI 稅表、第 116 條三價取高稅基、共有人持股比例、Nuevo León / Jalisco / Quintana Roo / Yucatán 州別預設、公證費 + 16% IVA 與 RPP 登記規費）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "墨西哥買房 2026 ISAI 過戶稅（CDMX 第 113 條累進與五州比較）與公證規費即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（預估結案總費、ISAI 過戶稅、購屋總資金）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算墨西哥 CDMX 2026 ISAI 累進稅級與各州過戶公證費用",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 CDMX 第 113 條累進級距、第 116 條稅基規則與 A4 列印存檔"
+}

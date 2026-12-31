@@ -1,518 +1,477 @@
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'mx-isai-buy.language';
-const stateStorageKey = 'mx-isai-buy.state.v1';
+(() => {
+  const calc = globalThis.mxIsaiBuyCalc;
+  const shell = globalThis.calcKitShell;
+  const desc = globalThis.CalculatorDescriptor;
+  if (!calc || !shell || !desc) return;
 
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-const toastText = el('toastText');
-const undoBtn = el('undoBtn');
+  const { STORAGE_KEYS, PRESETS } = calc;
+  const FIELD_IDS = (desc.inputs || []).map(f => f.id);
+  const DEFAULT_STATE = Object.freeze(
+    Object.fromEntries((desc.inputs || []).map(f => [f.id, String(f.default)]))
+  );
 
-let toastTimer = 0;
-let undoHandler = null;
-
-function hideToast() {
-  clearTimeout(toastTimer);
-  undoHandler = null;
-  if (toast) {
-    toast.classList.remove('show', 'has-action');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
+  function createDefaultState() {
+    return { ...DEFAULT_STATE };
   }
-  if (undoBtn) undoBtn.hidden = true;
-}
 
-function showToast(message, options = {}) {
-  if (!toast) return;
-  clearTimeout(toastTimer);
-  const durationMs = options.durationMs || 2000;
-  undoHandler = typeof options.onUndo === 'function' ? options.onUndo : null;
-  if (toastText) toastText.textContent = String(message ?? '');
-  if (undoBtn) undoBtn.hidden = !undoHandler;
-  toast.classList.toggle('has-action', Boolean(undoHandler));
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
-  }
-  toast.classList.add('show');
-  toastTimer = setTimeout(hideToast, durationMs);
-}
-
-if (undoBtn) {
-  undoBtn.onclick = () => {
-    const fn = undoHandler;
-    hideToast();
-    if (fn) fn();
-  };
-}
-
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
-
-const DEFAULT_STATE = Object.freeze({
-  stateId: 'cdmx',
-  priceMxn: 3_500_000,
-  cadastralMxn: 0,
-  appraisalMxn: 0,
-  sharePct: 100,
-  useCustomRate: false,
-  customIsaiPct: 2.5,
-  notaryPct: STATE_PRESETS.cdmx.notaryPct,
-  rppPct: STATE_PRESETS.cdmx.rppPct,
-  certsMxn: STATE_PRESETS.cdmx.certsMxn
-});
-
-let appState = { ...DEFAULT_STATE };
-let userCustomIsaiPct = DEFAULT_STATE.customIsaiPct;
-let mobileTab = 'estimate';
-let isDirty = false;
-
-function currentLang() {
-  return choice || detectLanguage(navigator.languages, navigator.language);
-}
-
-function formatMxnBare(centavos, decimals = 2) {
-  const mxn = centavos / 100;
-  const formatted = new Intl.NumberFormat('es-MX', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals
-  }).format(mxn);
-  return '$' + formatted;
-}
-
-function formatMxnFromCentavos(centavos, decimals = 2) {
-  return formatMxnBare(centavos, decimals) + ' MXN';
-}
-
-function formatMxnCompact(centavos) {
-  return formatMxnFromCentavos(centavos, centavos % 100 === 0 ? 0 : 2);
-}
-
-function formatMxnCompactBare(centavos) {
-  return formatMxnBare(centavos, centavos % 100 === 0 ? 0 : 2);
-}
-
-function formatPct(value, digits = 2) {
-  return Number(value || 0).toFixed(digits);
-}
-
-function stateLabel(stateId, t) {
-  const map = {
-    cdmx: t.stateCdmx,
-    nl: t.stateNl,
-    jal: t.stateJal,
-    qroo: t.stateQroo,
-    yuc: t.stateYuc,
-    custom: t.stateCustom
-  };
-  return map[stateId] || stateId.toUpperCase();
-}
-
-function syncInputsFromState() {
-  el('priceInput').value = String(appState.priceMxn);
-  el('cadastralInput').value = String(appState.cadastralMxn);
-  el('appraisalInput').value = String(appState.appraisalMxn);
-  el('shareInput').value = String(appState.sharePct);
-  el('customIsaiInput').value = String(appState.customIsaiPct);
-  el('notaryPctInput').value = String(appState.notaryPct);
-  el('rppPctInput').value = String(appState.rppPct);
-  el('certsInput').value = String(appState.certsMxn);
-}
-
-function saveState() {
-  try { localStorage.setItem(stateStorageKey, JSON.stringify(appState)); } catch {}
-}
-
-function loadInitialState() {
-  const hash = location.hash || '';
-  if (hash.startsWith('#s=')) {
-    const params = new URLSearchParams(hash.slice(3));
-    const parsed = {
-      stateId: params.get('st') || DEFAULT_STATE.stateId,
-      priceMxn: Number(params.get('p')),
-      cadastralMxn: Number(params.get('c')),
-      appraisalMxn: Number(params.get('a')),
-      sharePct: Number(params.get('sh')),
-      useCustomRate: params.get('uc') === '1',
-      customIsaiPct: Number(params.get('ir')),
-      notaryPct: Number(params.get('np')),
-      rppPct: Number(params.get('rp')),
-      certsMxn: Number(params.get('ct'))
-    };
-    appState = normalizeConfig(parsed);
-    if (appState.stateId === 'custom' || appState.useCustomRate) {
-      userCustomIsaiPct = appState.customIsaiPct;
-      const adv = el('advancedOptions');
-      if (adv) adv.open = true;
-    }
-    isDirty = true;
-    return;
-  }
-  try {
-    const raw = localStorage.getItem(stateStorageKey);
-    if (raw) {
-      appState = normalizeConfig(JSON.parse(raw));
-      if (appState.stateId === 'custom' || appState.useCustomRate) {
-        userCustomIsaiPct = appState.customIsaiPct;
-        const adv = el('advancedOptions');
-        if (adv) adv.open = true;
+  const stateSchema = {
+    isValidV2: raw => {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+      for (const k of FIELD_IDS) {
+        if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+        if (typeof raw[k] !== 'string') return false;
       }
-      return;
-    }
-  } catch {}
-  appState = { ...DEFAULT_STATE };
-}
+      return calc.compute(raw).ok === true;
+    },
+    runtimeToV2: rt => Object.fromEntries(FIELD_IDS.map(k => [k, String(rt[k] ?? '')])),
+    v2ToRuntime: v2 => Object.fromEntries(FIELD_IDS.map(k => [k, String(v2[k] ?? '')]))
+  };
 
-function encodeShareHash() {
-  const c = normalizeConfig(appState);
-  const p = new URLSearchParams({
-    st: c.stateId,
-    p: String(c.priceMxn),
-    c: String(c.cadastralMxn),
-    a: String(c.appraisalMxn),
-    sh: String(c.sharePct),
-    uc: c.useCustomRate ? '1' : '0',
-    ir: String(c.customIsaiPct),
-    np: String(c.notaryPct),
-    rp: String(c.rppPct),
-    ct: String(c.certsMxn)
-  });
-  return '#s=' + p.toString();
-}
+  const storage = shell.createStorageAdapter(STORAGE_KEYS, stateSchema);
+  let currentLang = 'es-MX';
+  let runtime = createDefaultState();
+  let drafts = {};
+  let undoSnapshot = null;
+  let undoTimer = null;
+  let lastResult = null;
 
-function renderLawBanner(t) {
-  const banner = el('lawReviewBanner');
-  const txt = el('lawReviewText');
-  if (!banner || !txt) return;
-  const expired = isReviewDueExpired(Date.now());
-  banner.hidden = !expired;
-  if (expired) {
-    txt.textContent = t.lawReviewWarning.replaceAll('{due}', LAW_META.reviewDue);
-  }
-}
-
-function render() {
-  const t = messages[currentLang()];
-  const res = calculateStateClosing(appState);
-  const cmp = compareStates(appState);
-
-  renderLawBanner(t);
-
-  for (const btn of document.querySelectorAll('[data-state]')) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.state === res.config.stateId));
-  }
-  for (const btn of document.querySelectorAll('[data-preset]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.preset) === res.config.priceMxn));
+  function getDict() {
+    const m = typeof messages !== 'undefined' ? messages : {};
+    return m[currentLang] || m['es-MX'] || m.en || {};
   }
 
-  const baseNoteKey = res.baseSource === 'appraisal'
-    ? 'baseNoteAppraisal'
-    : res.baseSource === 'cadastral'
-      ? 'baseNoteCadastral'
-      : 'baseNotePrice';
-  el('baseNote').textContent = t[baseNoteKey] + ' (' + formatMxnCompact(res.effectiveBaseC) + ')';
-  el('advancedMeta').textContent = formatPct(res.config.sharePct, 0) + '% · ' + formatPct(res.config.notaryPct, 1) + '%';
+  function formatMxnCentavos(centavos, withCurrency = true) {
+    const n = Number(centavos);
+    if (!Number.isFinite(n)) return '—';
+    const neg = n < 0;
+    const abs = Math.round(Math.abs(n));
+    const whole = Math.floor(abs / 100);
+    const rem = String(abs % 100).padStart(2, '0');
+    const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-$' : '$') + grouped + '.' + rem + (withCurrency ? ' MXN' : '');
+  }
 
-  const sName = stateLabel(res.config.stateId, t);
-  el('statusPill').textContent = res.band
-    ? t.pillProg.replaceAll('{state}', sName).replaceAll('{band}', res.band)
-    : t.pillFlat.replaceAll('{state}', sName).replaceAll('{rate}', formatPct(res.marginalPct, 2));
+  function formatBps(bps) {
+    const n = Number(bps);
+    if (!Number.isFinite(n)) return '—';
+    return (n / 100).toFixed(2) + '%';
+  }
 
-  el('heroOutput').textContent = formatMxnFromCentavos(res.totalClosingC, 2);
-  el('heroSub').textContent = t.heroSub
-    .replaceAll('{pct}', formatPct(res.closingPctOfBase, 2))
-    .replaceAll('{total}', formatMxnCompact(res.totalCashNeededC));
+  function formatFactorPer100k(f) {
+    const n = Number(f);
+    if (!Number.isFinite(n)) return '—';
+    return (n / 1000).toFixed(3) + '%';
+  }
 
-  el('bdIsaiVal').textContent = formatMxnCompact(res.isaiC);
-  el('bdIsaiSub').textContent = t.bdIsaiSub.replaceAll('{rate}', formatPct(res.isaiEffectivePct, 2));
+  function setLang(lang, persist = true) {
+    currentLang = (lang === 'en' || lang === 'zh-TW') ? lang : 'es-MX';
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = 'ltr';
+    const sel = document.getElementById('langSelect');
+    if (sel) sel.value = currentLang;
+    if (persist) storage.safeSet(STORAGE_KEYS.lang, currentLang);
+    const d = getDict();
+    if (d.title) document.title = d.title;
+    document.querySelectorAll('[data-text]').forEach(el => {
+      const k = el.dataset.text;
+      if (k && d[k]) el.textContent = d[k];
+    });
+    document.querySelectorAll('[data-title]').forEach(el => {
+      const k = el.dataset.title;
+      if (k && d[k]) el.title = d[k];
+    });
+    render();
+  }
 
-  el('bdNotaryVal').textContent = formatMxnCompact(res.notaryTotalC);
-  el('bdNotarySub').textContent = t.bdNotarySub
-    .replaceAll('{fee}', formatMxnCompact(res.notaryFeeC))
-    .replaceAll('{iva}', formatMxnCompact(res.notaryIvaC));
+  function armUndo(prevRuntime, prevDrafts) {
+    undoSnapshot = { runtime: { ...prevRuntime }, drafts: { ...prevDrafts } };
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { undoSnapshot = null; renderAlerts(); }, 8000);
+  }
 
-  el('bdRppVal').textContent = formatMxnCompact(res.registryAndCertsC);
-  el('bdRppSub').textContent = t.bdRppSub
-    .replaceAll('{rpp}', formatMxnCompact(res.rppFeeC))
-    .replaceAll('{certs}', formatMxnCompact(res.certsC));
+  function syncInputsToDom() {
+    const st = storage.getState();
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const val = Object.prototype.hasOwnProperty.call(drafts, id) ? drafts[id] : runtime[id];
+      if (el.value !== String(val)) el.value = String(val);
+      el.setAttribute('aria-invalid', Object.prototype.hasOwnProperty.call(drafts, id) ? 'true' : 'false');
+    });
 
-  el('bdTotalVal').textContent = formatMxnCompact(res.totalCashNeededC);
-  el('bdTotalSub').textContent = t.bdTotalSub.replaceAll('{share}', formatPct(res.config.sharePct, 0));
+    const toggle = document.getElementById('saveToggle');
+    if (toggle) toggle.checked = st.storageOptIn;
+    const hasSavedControls = st.storageOptIn || st.storageCorruptError || st.conflictPending || st.clearFailedError;
+    const clearBtn = document.getElementById('clearSavedBtn');
+    const confirmBtn = document.getElementById('confirmClearBtn');
+    const cancelBtn = document.getElementById('cancelClearBtn');
+    if (clearBtn) clearBtn.hidden = !hasSavedControls || st.pendingClearConfirm;
+    if (confirmBtn) confirmBtn.hidden = !hasSavedControls || !st.pendingClearConfirm;
+    if (cancelBtn) cancelBtn.hidden = !hasSavedControls || !st.pendingClearConfirm;
+  }
 
-  const body = el('compareBody');
-  if (body) {
-    const frag = document.createDocumentFragment();
-    for (const row of cmp) {
+  function renderAlerts() {
+    const host = document.getElementById('alertHost');
+    if (!host) return;
+    host.textContent = '';
+    const d = getDict();
+    const st = storage.getState();
+
+    if (undoSnapshot) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-warn';
+      const p = document.createElement('span');
+      p.textContent = d.undoNotice;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cmp-row' + (row.config.stateId === res.config.stateId ? ' is-active' : '');
-      btn.dataset.compareState = row.config.stateId;
-      btn.setAttribute('aria-pressed', String(row.config.stateId === res.config.stateId));
-
-      const s1 = document.createElement('span');
-      s1.className = 'cmp-name';
-      s1.textContent = stateLabel(row.config.stateId, t);
-
-      const s2 = document.createElement('span');
-      s2.className = 'cmp-val cmp-isai';
-      s2.dir = 'ltr';
-      const k2 = document.createElement('small');
-      k2.className = 'cmp-k';
-      k2.textContent = t.colIsai;
-      s2.append(k2, document.createTextNode(formatMxnCompactBare(row.isaiC)));
-
-      const s3 = document.createElement('span');
-      s3.className = 'cmp-val cmp-total';
-      s3.dir = 'ltr';
-      const k3 = document.createElement('small');
-      k3.className = 'cmp-k';
-      k3.textContent = t.colTotal;
-      s3.append(k3, document.createTextNode(formatMxnCompactBare(row.totalClosingC)));
-
-      const s4 = document.createElement('span');
-      s4.className = 'cmp-pct';
-      s4.dir = 'ltr';
-      s4.textContent = formatPct(row.isaiEffectivePct, 2) + '%';
-
-      btn.append(s1, s2, s3, s4);
-      btn.onclick = () => selectStatePreset(row.config.stateId);
-      frag.append(btn);
+      btn.className = 'btn-sm';
+      btn.textContent = d.undoBtn;
+      btn.onclick = () => {
+        if (!undoSnapshot) return;
+        runtime = { ...undoSnapshot.runtime };
+        drafts = { ...undoSnapshot.drafts };
+        undoSnapshot = null;
+        clearTimeout(undoTimer);
+        if (storage.getState().storageOptIn && Object.keys(drafts).length === 0) {
+          storage.writeStateV2(runtime, false);
+        }
+        render();
+      };
+      box.append(p, btn);
+      host.appendChild(box);
     }
-    body.replaceChildren(frag);
-  }
-}
 
-function selectStatePreset(stateId) {
-  const preset = STATE_PRESETS[stateId] || STATE_PRESETS.cdmx;
-  const isCustom = preset.id === 'custom';
-  appState = normalizeConfig({
-    ...appState,
-    stateId: preset.id,
-    useCustomRate: isCustom,
-    customIsaiPct: isCustom ? userCustomIsaiPct : preset.defaultIsaiPct,
-    notaryPct: preset.notaryPct,
-    rppPct: preset.rppPct,
-    certsMxn: preset.certsMxn
-  });
-  isDirty = true;
-  if (isCustom) {
-    const adv = el('advancedOptions');
-    if (adv) adv.open = true;
-  }
-  syncInputsFromState();
-  saveState();
-  render();
-}
-
-function setMobileTab(tab) {
-  mobileTab = tab === 'compare' ? 'compare' : 'estimate';
-  el('workspace').dataset.mobileTab = mobileTab;
-  el('tabEstimate').setAttribute('aria-selected', String(mobileTab === 'estimate'));
-  el('tabCompare').setAttribute('aria-selected', String(mobileTab === 'compare'));
-}
-
-function buildSummaryText() {
-  const t = messages[currentLang()];
-  const res = calculateStateClosing(appState);
-  const sName = stateLabel(res.config.stateId, t);
-  const lines = [
-    t.appTitle + ' (' + LAW_META.region + ' · ' + LAW_META.taxYear + ')',
-    sName + ' · ' + formatMxnCompact(res.effectiveBaseC) + ' (' + formatPct(res.config.sharePct, 0) + '%)',
-    t.bdIsaiLabel + ': ' + formatMxnCompact(res.isaiC) + ' (' + formatPct(res.isaiEffectivePct, 2) + '%)',
-    t.bdNotaryLabel + ': ' + formatMxnCompact(res.notaryTotalC),
-    t.bdRppLabel + ': ' + formatMxnCompact(res.registryAndCertsC),
-    t.heroLabel + ': ' + formatMxnFromCentavos(res.totalClosingC, 2) + ' (' + formatPct(res.closingPctOfBase, 2) + '%)',
-    t.bdTotalLabel + ': ' + formatMxnCompact(res.totalCashNeededC)
-  ];
-  return lines.join('\n');
-}
-
-async function copyText(text, okMsg, failMsg) {
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast(okMsg);
-      return true;
-    } catch {}
-  }
-  try {
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.append(area);
-    area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    showToast(ok ? okMsg : failMsg);
-    return ok;
-  } catch {
-    showToast(failMsg);
-    return false;
-  }
-}
-
-function translate() {
-  const code = currentLang();
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  document.title = t.appTitle;
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
-  el('priceDown').setAttribute('aria-label', t.priceDownLabel);
-  el('priceUp').setAttribute('aria-label', t.priceUpLabel);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-  const moreApps = el('moreApps');
-  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'mx-isai-buy', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
-  }
-  render();
-}
-
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null, '', url);
-  }
-  translate();
-};
-
-window.addEventListener('languagechange', () => { if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-
-for (const btn of document.querySelectorAll('[data-state]')) {
-  btn.onclick = () => selectStatePreset(btn.dataset.state);
-}
-
-for (const btn of document.querySelectorAll('[data-preset]')) {
-  btn.onclick = () => {
-    appState = normalizeConfig({ ...appState, priceMxn: Number(btn.dataset.preset) });
-    isDirty = true;
-    syncInputsFromState();
-    saveState();
-    render();
-  };
-}
-
-el('priceDown').onclick = () => {
-  appState = normalizeConfig({ ...appState, priceMxn: Math.max(0, appState.priceMxn - 250_000) });
-  isDirty = true;
-  syncInputsFromState();
-  saveState();
-  render();
-};
-
-el('priceUp').onclick = () => {
-  appState = normalizeConfig({ ...appState, priceMxn: appState.priceMxn + 250_000 });
-  isDirty = true;
-  syncInputsFromState();
-  saveState();
-  render();
-};
-
-const wireNumericInput = (id, key, extra = () => ({})) => {
-  el(id).oninput = () => {
-    const raw = el(id).value;
-    if (raw === '') return;
-    appState = normalizeConfig({ ...appState, [key]: Number(raw), ...extra() });
-    isDirty = true;
-    saveState();
-    render();
-  };
-  el(id).onchange = () => {
-    const raw = el(id).value;
-    appState = normalizeConfig({ ...appState, [key]: raw === '' ? 0 : Number(raw), ...extra() });
-    syncInputsFromState();
-    saveState();
-    render();
-  };
-};
-
-wireNumericInput('priceInput', 'priceMxn');
-wireNumericInput('cadastralInput', 'cadastralMxn');
-wireNumericInput('appraisalInput', 'appraisalMxn');
-wireNumericInput('shareInput', 'sharePct');
-wireNumericInput('customIsaiInput', 'customIsaiPct', () => {
-  const v = Number(el('customIsaiInput').value);
-  if (Number.isFinite(v)) userCustomIsaiPct = Math.min(15, Math.max(0, v));
-  return { useCustomRate: true };
-});
-wireNumericInput('notaryPctInput', 'notaryPct');
-wireNumericInput('rppPctInput', 'rppPct');
-wireNumericInput('certsInput', 'certsMxn');
-
-el('tabEstimate').onclick = () => setMobileTab('estimate');
-el('tabCompare').onclick = () => setMobileTab('compare');
-
-el('copySummary').onclick = () => {
-  const t = messages[currentLang()];
-  copyText(buildSummaryText(), t.copiedSummary, t.shareFailed);
-};
-
-el('printSheet').onclick = () => {
-  if (typeof window.print === 'function') window.print();
-};
-
-el('resetBtn').onclick = () => {
-  const t = messages[currentLang()];
-  const prev = { ...appState };
-  appState = { ...DEFAULT_STATE };
-  userCustomIsaiPct = DEFAULT_STATE.customIsaiPct;
-  isDirty = false;
-  syncInputsFromState();
-  saveState();
-  render();
-  showToast(t.resetDone, {
-    durationMs: 4200,
-    onUndo: () => {
-      appState = normalizeConfig(prev);
-      isDirty = true;
-      syncInputsFromState();
-      saveState();
-      render();
+    if (st.clearFailedError) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      const p = document.createElement('span');
+      p.textContent = d.clearFailedNotice;
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn-sm btn-danger';
+      retryBtn.textContent = d.retryClear;
+      retryBtn.onclick = () => { storage.clearAllAppStorage(); render(); };
+      box.append(p, retryBtn);
+      host.appendChild(box);
     }
-  });
-};
 
-const shareBtn = el('share');
-if (shareBtn) {
-  shareBtn.onclick = async () => {
-    const t = messages[currentLang()];
-    const baseUrl = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const url = baseUrl ? baseUrl + encodeShareHash() : '';
-    const text = buildSummaryText();
-    const payload = url ? text + '\n' + url : text;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share(url ? { title: t.appTitle, text, url } : { title: t.appTitle, text });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
+    if (st.storageCorruptError) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      const p = document.createElement('span');
+      p.textContent = d.corruptNotice;
+      if (!st.pendingRecoverConfirm) {
+        const startBtn = document.createElement('button');
+        startBtn.type = 'button';
+        startBtn.className = 'btn-sm';
+        startBtn.textContent = d.recoverDefaults;
+        startBtn.onclick = () => { storage.setPendingRecoverConfirm(true); renderAlerts(); };
+        box.append(p, startBtn);
+      } else {
+        const clearOnlyBtn = document.createElement('button');
+        clearOnlyBtn.type = 'button';
+        clearOnlyBtn.className = 'btn-sm btn-danger';
+        clearOnlyBtn.textContent = d.clearCorruptOnly;
+        clearOnlyBtn.onclick = () => { storage.clearAllAppStorage(); render(); };
+        const clearResetBtn = document.createElement('button');
+        clearResetBtn.type = 'button';
+        clearResetBtn.className = 'btn-sm btn-danger';
+        clearResetBtn.textContent = d.resetInputsToo;
+        clearResetBtn.onclick = () => {
+          armUndo(runtime, drafts);
+          if (storage.clearAllAppStorage()) {
+            runtime = createDefaultState();
+            drafts = {};
+          }
+          render();
+        };
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn-sm';
+        cancelBtn.textContent = d.cancelBtn;
+        cancelBtn.onclick = () => { storage.setPendingRecoverConfirm(false); renderAlerts(); };
+        box.append(p, clearOnlyBtn, clearResetBtn, cancelBtn);
       }
+      host.appendChild(box);
     }
-    await copyText(payload, t.shareCopied, t.shareFailed);
-  };
-}
 
-loadInitialState();
-syncInputsFromState();
-translate();
+    if (st.conflictPending) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-warn';
+      const p = document.createElement('span');
+      p.textContent = d.conflictNotice;
+      const reloadBtn = document.createElement('button');
+      reloadBtn.type = 'button';
+      reloadBtn.className = 'btn-sm';
+      reloadBtn.textContent = d.reloadLatest;
+      reloadBtn.onclick = () => {
+        const loaded = storage.reloadLatestFromStorage();
+        if (loaded.ok) { runtime = loaded.runtime; drafts = {}; }
+        render();
+      };
+      const overwriteBtn = document.createElement('button');
+      overwriteBtn.type = 'button';
+      overwriteBtn.className = 'btn-sm';
+      overwriteBtn.textContent = d.overwriteSaved;
+      overwriteBtn.onclick = () => {
+        storage.clearConflict();
+        storage.writeStateV2(runtime, true, true);
+        render();
+      };
+      box.append(p, reloadBtn, overwriteBtn);
+      host.appendChild(box);
+    }
+  }
+
+  function render() {
+    const mBox = document.getElementById('manualCopyBox');
+    const mArea = document.getElementById('manualCopyArea');
+    if (mBox) mBox.hidden = true;
+    if (mArea) mArea.value = '';
+
+    syncInputsToDom();
+    renderAlerts();
+
+    const d = getDict();
+    const res = calc.evaluateRuntimeWithDrafts(runtime, drafts);
+    lastResult = res;
+
+    const statusEl = document.getElementById('statusBanner');
+    const actionBtns = ['copyBtn', 'csvBtn', 'printBtn'].map(id => document.getElementById(id));
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const OUTPUT_IDS = [
+      'msClosingVal', 'msIsaiVal', 'msTotalVal',
+      'kpiClosingVal', 'kpiIsaiVal', 'kpiTotalCashVal', 'kpiBandVal',
+      'rowTaxBaseVal', 'rowEffBaseVal', 'rowIsaiVal', 'rowNotaryFeeVal',
+      'rowNotaryIvaVal', 'rowNotaryTotalVal', 'rowRppVal', 'rowCertsVal',
+      'rowTotalClosingVal', 'rowClosingPctVal', 'rowTotalCashVal'
+    ];
+
+    if (!res.ok) {
+      if (res.errorField) {
+        const badEl = document.getElementById(res.errorField);
+        if (badEl) badEl.setAttribute('aria-invalid', 'true');
+      }
+      if (statusEl) {
+        statusEl.className = 'status-banner status-danger';
+        statusEl.textContent = d.errInvalidInput + (res.errorField ? ' (' + res.errorField + ')' : '');
+      }
+      OUTPUT_IDS.forEach(id => setText(id, '—'));
+      actionBtns.forEach(b => { if (b) b.disabled = true; });
+      return;
+    }
+    actionBtns.forEach(b => { if (b) b.disabled = false; });
+
+    setText('msClosingVal', formatMxnCentavos(res.totalClosingCostsMxn, false));
+    setText('msIsaiVal', formatMxnCentavos(res.isaiMxn, false));
+    setText('msTotalVal', formatMxnCentavos(res.totalCashNeededMxn, false));
+
+    setText('kpiClosingVal', formatMxnCentavos(res.totalClosingCostsMxn, true));
+    setText('kpiIsaiVal', formatMxnCentavos(res.isaiMxn, true));
+    setText('kpiTotalCashVal', formatMxnCentavos(res.totalCashNeededMxn, true));
+    const bandLabel = res.cdmxBand === 'FLAT'
+      ? `${d.flatLabel} · ${formatFactorPer100k(res.marginalFactorPer100k)}`
+      : `${d.bandPrefix} ${res.cdmxBand} · ${formatFactorPer100k(res.marginalFactorPer100k)}`;
+    setText('kpiBandVal', bandLabel);
+
+    const srcMap = { price: d.srcPrice, cadastral: d.srcCadastral, appraisal: d.srcAppraisal };
+    const srcText = srcMap[res.baseSource] || d.srcPrice;
+    setText('rowTaxBaseVal', `${formatMxnCentavos(res.taxBaseFullMxn, true)} (${srcText})`);
+    setText('rowEffBaseVal', `${formatMxnCentavos(res.effectiveBaseMxn, true)} (${runtime.ownershipSharePct}%)`);
+    setText('rowIsaiVal', `${formatMxnCentavos(res.isaiMxn, true)} (${formatBps(res.isaiEffectiveBps)})`);
+    setText('rowNotaryFeeVal', formatMxnCentavos(res.notaryFeeMxn, true));
+    setText('rowNotaryIvaVal', formatMxnCentavos(res.notaryIvaMxn, true));
+    setText('rowNotaryTotalVal', formatMxnCentavos(res.notaryTotalMxn, true));
+    setText('rowRppVal', formatMxnCentavos(res.rppFeeMxn, true));
+    setText('rowCertsVal', formatMxnCentavos(res.certsFeeMxn, true));
+    setText('rowTotalClosingVal', formatMxnCentavos(res.totalClosingCostsMxn, true));
+    setText('rowClosingPctVal', formatBps(res.closingPctBps));
+    setText('rowTotalCashVal', formatMxnCentavos(res.totalCashNeededMxn, true));
+
+    const higherBase = res.baseSource !== 'price';
+    let bannerMsg = runtime.stateId === 'cdmx' ? d.stCdmxOk : d.stFlatOk;
+    if (higherBase) bannerMsg += d.stAppraisalWarn;
+    if (statusEl) {
+      statusEl.className = 'status-banner ' + (higherBase ? 'status-warn' : 'status-ok');
+      statusEl.textContent = bannerMsg;
+    }
+  }
+
+  function showToast(text) {
+    const el = document.getElementById('toastStatus');
+    if (!el) return;
+    el.textContent = text;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.textContent = ''; }, 3000);
+  }
+
+  function onFieldInput(id, raw) {
+    const trimmed = String(raw).trim();
+    const candidate = { ...runtime, ...drafts, [id]: trimmed };
+    const check = calc.compute(candidate);
+    if (check.ok) {
+      drafts = {};
+      runtime = candidate;
+      storage.setDirty(true);
+      if (storage.getState().storageOptIn) {
+        storage.writeStateV2(runtime, false);
+      }
+    } else {
+      drafts = { ...drafts, [id]: raw };
+    }
+    render();
+  }
+
+  function buildSummaryText() {
+    if (!lastResult || !lastResult.ok) return '';
+    const r = lastResult;
+    const d = getDict();
+    return [
+      d.title,
+      `${d.lblState}: ${runtime.stateId.toUpperCase()} | ${d.lblPrice}: $${runtime.purchasePriceMxn} MXN (${runtime.ownershipSharePct}%)`,
+      `${d.kpiIsai}: ${formatMxnCentavos(r.isaiMxn, true)} (${formatBps(r.isaiEffectiveBps)}) | ${d.kpiClosing}: ${formatMxnCentavos(r.totalClosingCostsMxn, true)} | ${d.kpiTotalCash}: ${formatMxnCentavos(r.totalCashNeededMxn, true)}`
+    ].join('\n');
+  }
+
+  function exportCsv() {
+    if (!lastResult || !lastResult.ok) return;
+    const r = lastResult;
+    const d = getDict();
+    const colItem = currentLang === 'zh-TW' ? '項目' : (currentLang === 'es-MX' ? 'Concepto' : 'Metric');
+    const colVal = currentLang === 'zh-TW' ? '數值' : (currentLang === 'es-MX' ? 'Valor' : 'Value');
+    const rows = [
+      [colItem, colVal],
+      ['Rule Set', calc.LAW_META.ruleSetId],
+      [d.lblState, runtime.stateId.toUpperCase()],
+      [d.lblPrice, runtime.purchasePriceMxn],
+      [d.lblCadastral, runtime.cadastralValueMxn],
+      [d.lblAppraisal, runtime.appraisalValueMxn],
+      [d.lblShare, runtime.ownershipSharePct + '%'],
+      [d.lblNotaryTier, runtime.notaryTier],
+      [d.rowTaxBase, formatMxnCentavos(r.taxBaseFullMxn, true)],
+      [d.rowEffBase, formatMxnCentavos(r.effectiveBaseMxn, true)],
+      [d.rowIsai, formatMxnCentavos(r.isaiMxn, true)],
+      [d.rowNotaryFee, formatMxnCentavos(r.notaryFeeMxn, true)],
+      [d.rowNotaryIva, formatMxnCentavos(r.notaryIvaMxn, true)],
+      [d.rowNotaryTotal, formatMxnCentavos(r.notaryTotalMxn, true)],
+      [d.rowRpp, formatMxnCentavos(r.rppFeeMxn, true)],
+      [d.rowCerts, formatMxnCentavos(r.certsFeeMxn, true)],
+      [d.rowTotalClosing, formatMxnCentavos(r.totalClosingCostsMxn, true)],
+      [d.rowClosingPct, formatBps(r.closingPctBps)],
+      [d.rowTotalCash, formatMxnCentavos(r.totalCashNeededMxn, true)]
+    ];
+    shell.exportCsvFile('mx-isai-buy-2026.csv', rows);
+    showToast(d.csvDone);
+  }
+
+  function boot() {
+    const relEl = document.getElementById('activeVersion');
+    if (relEl && typeof RELEASE === 'string') relEl.textContent = RELEASE;
+
+    const savedLang = storage.safeGet(STORAGE_KEYS.lang);
+    const initialLang = (savedLang.ok && (savedLang.value === 'es-MX' || savedLang.value === 'en' || savedLang.value === 'zh-TW'))
+      ? savedLang.value
+      : 'es-MX';
+
+    const booted = storage.bootFromStorage();
+    if (booted.restored && booted.runtime) runtime = booted.runtime;
+
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', e => onFieldInput(id, e.target.value));
+        el.addEventListener('change', e => onFieldInput(id, e.target.value));
+      }
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (!PRESETS[key]) return;
+        armUndo(runtime, drafts);
+        runtime = { ...createDefaultState(), ...PRESETS[key] };
+        drafts = {};
+        if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
+        render();
+      });
+    });
+
+    document.getElementById('resetBtn')?.addEventListener('click', () => {
+      armUndo(runtime, drafts);
+      runtime = createDefaultState();
+      drafts = {};
+      if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
+      render();
+    });
+
+    document.getElementById('langSelect')?.addEventListener('change', e => setLang(e.target.value, true));
+
+    document.getElementById('saveToggle')?.addEventListener('change', e => {
+      if (e.target.checked) {
+        if (storage.getState().storageCorruptError) { e.target.checked = false; render(); return; }
+        storage.setPendingClearConfirm(false);
+        storage.writeStateV2(runtime, true);
+      } else {
+        e.target.checked = true;
+        storage.setPendingClearConfirm(true);
+      }
+      render();
+    });
+
+    document.getElementById('clearSavedBtn')?.addEventListener('click', () => {
+      storage.setPendingClearConfirm(true);
+      render();
+    });
+    document.getElementById('confirmClearBtn')?.addEventListener('click', () => {
+      storage.clearAllAppStorage();
+      render();
+    });
+    document.getElementById('cancelClearBtn')?.addEventListener('click', () => {
+      storage.setPendingClearConfirm(false);
+      render();
+    });
+
+    const mBox = document.getElementById('manualCopyBox');
+    const mArea = document.getElementById('manualCopyArea');
+    document.getElementById('closeManualCopyBtn')?.addEventListener('click', () => {
+      if (mBox) mBox.hidden = true;
+      if (mArea) mArea.value = '';
+    });
+
+    document.getElementById('copyBtn')?.addEventListener('click', async () => {
+      const text = buildSummaryText();
+      if (!text) return;
+      const ok = await shell.copyTextWithFallback(text, mBox, mArea);
+      showToast(ok ? getDict().copied : getDict().copyFailed);
+    });
+
+    document.getElementById('csvBtn')?.addEventListener('click', exportCsv);
+
+    document.getElementById('shareBtn')?.addEventListener('click', async () => {
+      const url = shell.getCleanShareUrl('mx-isai-buy', location);
+      const ok = await shell.copyTextWithFallback(url, mBox, mArea);
+      showToast(ok ? getDict().shared : getDict().copyFailed);
+    });
+
+    document.getElementById('printBtn')?.addEventListener('click', () => window.print());
+
+    const dialog = document.getElementById('aboutDialog');
+    document.getElementById('aboutBtn')?.addEventListener('click', () => dialog?.showModal?.());
+    document.getElementById('closeAboutBtn')?.addEventListener('click', () => dialog?.close?.());
+
+    window.addEventListener('storage', e => {
+      if (storage.handleCrossTabStorageEvent(e)) render();
+    });
+
+    globalThis.webAppCanReload = () => {
+      const st = storage.getState();
+      return !st.dirtyUnsaved && !st.conflictPending && Object.keys(drafts).length === 0;
+    };
+    setLang(initialLang, false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

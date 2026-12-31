@@ -1,0 +1,1216 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "mx-isai-buy",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "3,500,000.00",
+        null
+      ],
+      "min": "100",
+      "max": "50000000000",
+      "extra": [
+        [
+          "100000",
+          10000000
+        ],
+        [
+          "500000.00",
+          50000000
+        ],
+        [
+          "3500000.00",
+          350000000
+        ],
+        [
+          "1234567.89",
+          123456789
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "3500000.123",
+          null
+        ]
+      ],
+      "basis": "MX-ISAI-PRICE: Strict positive MXN property price parser (1.00..500000000.00, 2 decimal places / centavos, ungrouped, unsigned)"
+    },
+    "fields": {
+      "stateIdField": {
+        "field": "stateId",
+        "outputId": "isaiMxn",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "nl",
+          10500000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "edomex",
+            null
+          ],
+          [
+            "custom",
+            null
+          ]
+        ],
+        "basis": "Jurisdiction enum (cdmx / nl / jal / qroo / yuc)"
+      },
+      "purchasePriceField": {
+        "field": "purchasePriceMxn",
+        "outputId": "isaiMxn",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1000000.00",
+          4352145
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0.00",
+            null
+          ],
+          [
+            "-100.00",
+            null
+          ],
+          [
+            "500000000.01",
+            null
+          ],
+          [
+            "3,500,000.00",
+            null
+          ],
+          [
+            "3500000.123",
+            null
+          ]
+        ],
+        "basis": "Purchase price in MXN (1.00..500000000.00, ungrouped, <=2dp)"
+      },
+      "cadastralValueField": {
+        "field": "cadastralValueMxn",
+        "outputId": "taxBaseFullMxn",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "4000000.00",
+          400000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "500000000.01",
+            null
+          ],
+          [
+            "4,000,000.00",
+            null
+          ]
+        ],
+        "basis": "Cadastral value in MXN (0.00..500000000.00, ungrouped, <=2dp)"
+      },
+      "appraisalValueField": {
+        "field": "appraisalValueMxn",
+        "outputId": "taxBaseFullMxn",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "4200000.00",
+          420000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "500000000.01",
+            null
+          ],
+          [
+            "4,200,000.00",
+            null
+          ]
+        ],
+        "basis": "Commercial appraisal in MXN (0.00..500000000.00, ungrouped, <=2dp)"
+      },
+      "ownershipShareField": {
+        "field": "ownershipSharePct",
+        "outputId": "effectiveBaseMxn",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "50",
+          175000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "101",
+            null
+          ],
+          [
+            "50.5",
+            null
+          ],
+          [
+            "-10",
+            null
+          ]
+        ],
+        "basis": "Ownership share integer percent (1..100)"
+      },
+      "notaryTierField": {
+        "field": "notaryTier",
+        "outputId": "notaryTotalMxn",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "none",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "premium",
+            null
+          ],
+          [
+            "custom",
+            null
+          ]
+        ],
+        "basis": "Notary fee tier enum (standard / reduced / none)"
+      }
+    },
+    "boundaries": {
+      "cdmxBandAB": {
+        "field": "purchasePriceMxn",
+        "outputId": "cdmxBand",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "123988.80",
+          "A"
+        ],
+        "at": [
+          "123988.81",
+          "A"
+        ],
+        "after": [
+          "123988.82",
+          "B"
+        ],
+        "basis": "CDMX Art. 113 Rango A/B boundary at MXN 123,988.81 / 123,988.82"
+      },
+      "cdmxBandEF": {
+        "field": "purchasePriceMxn",
+        "outputId": "cdmxBand",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "1487864.14",
+          "E"
+        ],
+        "at": [
+          "1487864.15",
+          "E"
+        ],
+        "after": [
+          "1487864.16",
+          "F"
+        ],
+        "basis": "CDMX Art. 113 Rango E/F boundary at MXN 1,487,864.15 / 1,487,864.16"
+      },
+      "cdmxBandFG": {
+        "field": "purchasePriceMxn",
+        "outputId": "cdmxBand",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "2975728.33",
+          "F"
+        ],
+        "at": [
+          "2975728.34",
+          "F"
+        ],
+        "after": [
+          "2975728.35",
+          "G"
+        ],
+        "basis": "CDMX Art. 113 Rango F/G boundary at MXN 2,975,728.34 / 2,975,728.35"
+      },
+      "cdmxBandJK": {
+        "field": "purchasePriceMxn",
+        "outputId": "cdmxBand",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "55059877.20",
+          "J"
+        ],
+        "at": [
+          "55059877.21",
+          "J"
+        ],
+        "after": [
+          "55059877.22",
+          "K"
+        ],
+        "basis": "CDMX Art. 113 Rango J/K boundary at MXN 55,059,877.21 / 55,059,877.22"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "100000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "taxBaseFullMxn": 10000000,
+        "cdmxBand": "A",
+        "marginalFactorPer100k": 1446,
+        "isaiMxn": 177329,
+        "notaryTotalMxn": 0,
+        "registryAndCertsMxn": 0,
+        "totalClosingCostsMxn": 177329
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: CDMX Rango A MXN 100,000 ISAI-only — 327.29 + (100000 - 0.12)*0.01446 = 327.29 + 1446.00 = 1773.29"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "500000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "taxBaseFullMxn": 50000000,
+        "cdmxBand": "D",
+        "marginalFactorPer100k": 4699,
+        "isaiMxn": 1792120,
+        "totalClosingCostsMxn": 1792120
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: CDMX Rango D MXN 500,000 ISAI-only — 8409.14 + (500000 - 297572.77)*0.04699 = 8409.14 + 9512.06 = 17921.20"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "1000000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "taxBaseFullMxn": 100000000,
+        "cdmxBand": "E",
+        "marginalFactorPer100k": 5219,
+        "isaiMxn": 4352145,
+        "totalClosingCostsMxn": 4352145
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: CDMX Rango E MXN 1,000,000 ISAI-only — 22392.10 + (1000000 - 595145.68)*0.05219 = 22392.10 + 21129.35 = 43521.45"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "3000000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "taxBaseFullMxn": 300000000,
+        "cdmxBand": "G",
+        "marginalFactorPer100k": 6185,
+        "isaiMxn": 15532232,
+        "totalClosingCostsMxn": 15532232
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: CDMX Rango G MXN 3,000,000 ISAI-only — 153821.12 + (3000000 - 2975728.35)*0.06185 = 153821.12 + 1501.20 = 155322.32"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "800000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "1000000.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "taxBaseFullMxn": 100000000,
+        "baseSource": "appraisal",
+        "cdmxBand": "E",
+        "isaiMxn": 4352145,
+        "purchaseShareMxn": 80000000,
+        "totalCashNeededMxn": 84352145
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Art. 116 Appraisal MXN 1M > Purchase MXN 800k — Art. 116 uses max(800k, 0, 1M) = 1M -> ISAI 43,521.45; cash = 800k + 43,521.45"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "nl",
+        "purchasePriceMxn": "3500000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "standard"
+      },
+      "expected": {
+        "taxBaseFullMxn": 350000000,
+        "cdmxBand": "FLAT",
+        "marginalFactorPer100k": 3000,
+        "isaiMxn": 10500000,
+        "notaryFeeMxn": 3500000,
+        "notaryIvaMxn": 560000,
+        "notaryTotalMxn": 4060000,
+        "rppFeeMxn": 700000,
+        "certsFeeMxn": 1000000,
+        "registryAndCertsMxn": 1700000,
+        "totalClosingCostsMxn": 16260000,
+        "totalCashNeededMxn": 366260000
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 6: Nuevo Leon 3% flat MXN 3.5M standard notary — NL 3%=105,000; notary 1%=35,000 + 16% IVA 5,600=40,600; RPP 0.2%=7,000 + 10,000=17,000; total=162,600"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "3500000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "standard"
+      },
+      "expected": {
+        "taxBaseFullMxn": 350000000,
+        "baseSource": "price",
+        "cdmxBand": "G",
+        "isaiMxn": 18624732,
+        "notaryFeeMxn": 4200000,
+        "notaryIvaMxn": 672000,
+        "notaryTotalMxn": 4872000,
+        "rppFeeMxn": 700000,
+        "certsFeeMxn": 1200000,
+        "registryAndCertsMxn": 1900000,
+        "totalClosingCostsMxn": 25396732,
+        "totalCashNeededMxn": 375396732
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Default scenario: CDMX MXN 3,500,000 standard notary — CDMX Band G: 153821.12 + 524271.65*0.06185 = 186247.32; notary 42k+6720 IVA; RPP 7k+12k certs; total=253967.32"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "123988.81",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "A",
+        "isaiMxn": 212017
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango A upper: MXN 123,988.81 — 327.29 + 123988.69*0.01446 = 2120.17"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "123988.82",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "B",
+        "marginalFactorPer100k": 3083,
+        "isaiMxn": 212018
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango B lower: MXN 123,988.82 — Excess 0 -> fixed 2,120.18"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "198382.03",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "B",
+        "isaiMxn": 441372
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango B upper: MXN 198,382.03 — 2120.18 + 74393.21*0.03083 = 4413.72"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "198382.04",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "C",
+        "marginalFactorPer100k": 4028,
+        "isaiMxn": 441373
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango C lower: MXN 198,382.04 — Excess 0 -> fixed 4,413.73"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "297572.76",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "C",
+        "isaiMxn": 840913
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango C upper: MXN 297,572.76 — 4413.73 + 99190.72*0.04028 = 8409.13"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "297572.77",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "D",
+        "isaiMxn": 840914
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango D lower: MXN 297,572.77 — Excess 0 -> fixed 8,409.14"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "595145.67",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "D",
+        "isaiMxn": 2239209
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango D upper: MXN 595,145.67 — 8409.14 + 297572.90*0.04699 = 22392.09"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "595145.68",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "E",
+        "isaiMxn": 2239210
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango E lower: MXN 595,145.68 — Excess 0 -> fixed 22,392.10"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "1487864.15",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "E",
+        "isaiMxn": 6898308
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango E upper: MXN 1,487,864.15 — 22392.10 + 892718.47*0.05219 = 68983.08"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "1487864.16",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "F",
+        "marginalFactorPer100k": 5702,
+        "isaiMxn": 6898309
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango F lower: MXN 1,487,864.16 — Excess 0 -> fixed 68,983.09"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "2000000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "F",
+        "isaiMxn": 9818508
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "CDMX Rango F mid-point: MXN 2,000,000.00 — 68983.09 + 512135.84*0.05702 = 98185.08"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "2975728.34",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "F",
+        "isaiMxn": 15382111
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango F upper: MXN 2,975,728.34 — 68983.09 + 1487864.18*0.05702 = 153821.11"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "2975728.35",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "G",
+        "isaiMxn": 15382112
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango G lower: MXN 2,975,728.35 — Excess 0 -> fixed 153,821.12"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "5732476.11",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "G",
+        "isaiMxn": 32432597
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango G upper: MXN 5,732,476.11 — 153821.12 + 2756747.76*0.06185 = 324325.97"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "5732476.12",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "H",
+        "marginalFactorPer100k": 6425,
+        "isaiMxn": 32432598
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango H lower: MXN 5,732,476.12 — Excess 0 -> fixed 324,325.98"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "10000000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "H",
+        "isaiMxn": 59851439
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "CDMX Rango H mid-point: MXN 10,000,000.00 — 324325.98 + 4267523.88*0.06425 = 598514.39"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "14928323.92",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "H",
+        "isaiMxn": 91515920
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango H upper: MXN 14,928,323.92 — 324325.98 + 9195847.80*0.06425 = 915159.20"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "14928323.93",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "I",
+        "marginalFactorPer100k": 6495,
+        "isaiMxn": 91515921
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango I lower: MXN 14,928,323.93 — Excess 0 -> fixed 915,159.21"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "20000000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "I",
+        "isaiMxn": 124456457
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "CDMX Rango I mid-point: MXN 20,000,000.00 — 915159.21 + 5071676.07*0.06495 = 1244564.57"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "27529938.64",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "J",
+        "marginalFactorPer100k": 6546,
+        "isaiMxn": 173363409
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango J lower: MXN 27,529,938.64 — Excess 0 -> fixed 1,733,634.09"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "40000000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "J",
+        "isaiMxn": 254992431
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "CDMX Rango J mid-point: MXN 40,000,000.00 — 1733634.09 + 12470061.36*0.06546 = 2549924.31"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "55059877.22",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "K",
+        "marginalFactorPer100k": 9018,
+        "isaiMxn": 353574388
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Boundary Rango K lower: MXN 55,059,877.22 — Excess 0 -> fixed 3,535,743.88"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "60000000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "cdmxBand": "K",
+        "isaiMxn": 398124415
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "CDMX Rango K luxury: MXN 60,000,000.00 — 3535743.88 + 4940122.78*0.09018 = 3981244.15"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "2500000.00",
+        "cadastralValueMxn": "3000000.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "taxBaseFullMxn": 300000000,
+        "baseSource": "cadastral",
+        "cdmxBand": "G",
+        "isaiMxn": 15532232,
+        "purchaseShareMxn": 250000000
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Art. 116 Cadastral > Purchase (MXN 3M cadastral vs 2.5M price) — Cadastral 3M > Purchase 2.5M -> baseSource=cadastral, ISAI=155,322.32"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "cdmx",
+        "purchasePriceMxn": "3000000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "50",
+        "notaryTier": "none"
+      },
+      "expected": {
+        "taxBaseFullMxn": 300000000,
+        "effectiveBaseMxn": 150000000,
+        "purchaseShareMxn": 150000000,
+        "isaiFullMxn": 15532232,
+        "isaiMxn": 7766116,
+        "totalClosingCostsMxn": 7766116,
+        "totalCashNeededMxn": 157766116
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Co-ownership 50% share on CDMX MXN 3,000,000 ISAI-only — Full ISAI 155,322.32 * 50% = 77,661.16; purchase share 1,500,000"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "jal",
+        "purchasePriceMxn": "2500000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "standard"
+      },
+      "expected": {
+        "cdmxBand": "FLAT",
+        "isaiMxn": 5000000,
+        "notaryFeeMxn": 2500000,
+        "notaryIvaMxn": 400000,
+        "notaryTotalMxn": 2900000,
+        "rppFeeMxn": 625000,
+        "certsFeeMxn": 1000000,
+        "registryAndCertsMxn": 1625000,
+        "totalClosingCostsMxn": 9525000
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Jalisco 2.0% flat MXN 2,500,000 standard notary — JAL 2%=50k; notary 1%=25k+4k IVA=29k; RPP 0.25%=6250+10k certs=16250; total=95,250"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "mx-isai-buy-2026",
+      "input": {
+        "stateId": "qroo",
+        "purchasePriceMxn": "4000000.00",
+        "cadastralValueMxn": "0.00",
+        "appraisalValueMxn": "0.00",
+        "ownershipSharePct": "100",
+        "notaryTier": "reduced"
+      },
+      "expected": {
+        "cdmxBand": "FLAT",
+        "isaiMxn": 12000000,
+        "notaryFeeMxn": 3200000,
+        "notaryIvaMxn": 512000,
+        "notaryTotalMxn": 3712000,
+        "rppFeeMxn": 800000,
+        "certsFeeMxn": 800000,
+        "registryAndCertsMxn": 1600000,
+        "totalClosingCostsMxn": 17312000
+      },
+      "sourceRefs": [
+        "https://www.finanzas.cdmx.gob.mx/"
+      ],
+      "derivation": [
+        "Quintana Roo 3.0% flat MXN 4,000,000 reduced notary tier — QROO 3%=120k; reduced notary 0.8%=32k+5120 IVA=37120; RPP 0.2%=8k+8k certs=16k; total=173,120"
+      ]
+    }
+  ]
+}

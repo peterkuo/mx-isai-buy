@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "mx-isai-buy",
+  "defaultLang": "es-MX",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "cd608a095584842a9de6c6a144ce9dd6e137d989d9345b792369f508f7a0984a",
+    "site.js": "26f05732d39c703c81f68eacbca88aaf4ce7834159959849650146ecbb7667e1",
+    "download.js": "bfe5076839a33d0f8d4316b9ab7c21b1f3cbe64225216d43fab5f50a566c7780",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

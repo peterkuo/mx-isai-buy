@@ -1,0 +1,293 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "3,500,000.00",
+      null
+    ],
+    "min": "100",
+    "max": "50000000000",
+    "extra": [
+      [
+        "100000",
+        10000000
+      ],
+      [
+        "500000.00",
+        50000000
+      ],
+      [
+        "3500000.00",
+        350000000
+      ],
+      [
+        "1234567.89",
+        123456789
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "3500000.123",
+        null
+      ]
+    ],
+    "basis": "MX-ISAI-PRICE: Strict positive MXN property price parser (1.00..500000000.00, 2 decimal places / centavos, ungrouped, unsigned)"
+  },
+  "fields": {
+    "stateIdField": {
+      "field": "stateId",
+      "outputId": "isaiMxn",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "nl",
+        10500000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "edomex",
+          null
+        ],
+        [
+          "custom",
+          null
+        ]
+      ],
+      "basis": "Jurisdiction enum (cdmx / nl / jal / qroo / yuc)"
+    },
+    "purchasePriceField": {
+      "field": "purchasePriceMxn",
+      "outputId": "isaiMxn",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1000000.00",
+        4352145
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "500000000.01",
+          null
+        ],
+        [
+          "3,500,000.00",
+          null
+        ],
+        [
+          "3500000.123",
+          null
+        ]
+      ],
+      "basis": "Purchase price in MXN (1.00..500000000.00, ungrouped, <=2dp)"
+    },
+    "cadastralValueField": {
+      "field": "cadastralValueMxn",
+      "outputId": "taxBaseFullMxn",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "4000000.00",
+        400000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "500000000.01",
+          null
+        ],
+        [
+          "4,000,000.00",
+          null
+        ]
+      ],
+      "basis": "Cadastral value in MXN (0.00..500000000.00, ungrouped, <=2dp)"
+    },
+    "appraisalValueField": {
+      "field": "appraisalValueMxn",
+      "outputId": "taxBaseFullMxn",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "4200000.00",
+        420000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "500000000.01",
+          null
+        ],
+        [
+          "4,200,000.00",
+          null
+        ]
+      ],
+      "basis": "Commercial appraisal in MXN (0.00..500000000.00, ungrouped, <=2dp)"
+    },
+    "ownershipShareField": {
+      "field": "ownershipSharePct",
+      "outputId": "effectiveBaseMxn",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "50",
+        175000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "101",
+          null
+        ],
+        [
+          "50.5",
+          null
+        ],
+        [
+          "-10",
+          null
+        ]
+      ],
+      "basis": "Ownership share integer percent (1..100)"
+    },
+    "notaryTierField": {
+      "field": "notaryTier",
+      "outputId": "notaryTotalMxn",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "none",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "premium",
+          null
+        ],
+        [
+          "custom",
+          null
+        ]
+      ],
+      "basis": "Notary fee tier enum (standard / reduced / none)"
+    }
+  },
+  "boundaries": {
+    "cdmxBandAB": {
+      "field": "purchasePriceMxn",
+      "outputId": "cdmxBand",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "123988.80",
+        "A"
+      ],
+      "at": [
+        "123988.81",
+        "A"
+      ],
+      "after": [
+        "123988.82",
+        "B"
+      ],
+      "basis": "CDMX Art. 113 Rango A/B boundary at MXN 123,988.81 / 123,988.82"
+    },
+    "cdmxBandEF": {
+      "field": "purchasePriceMxn",
+      "outputId": "cdmxBand",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1487864.14",
+        "E"
+      ],
+      "at": [
+        "1487864.15",
+        "E"
+      ],
+      "after": [
+        "1487864.16",
+        "F"
+      ],
+      "basis": "CDMX Art. 113 Rango E/F boundary at MXN 1,487,864.15 / 1,487,864.16"
+    },
+    "cdmxBandFG": {
+      "field": "purchasePriceMxn",
+      "outputId": "cdmxBand",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "2975728.33",
+        "F"
+      ],
+      "at": [
+        "2975728.34",
+        "F"
+      ],
+      "after": [
+        "2975728.35",
+        "G"
+      ],
+      "basis": "CDMX Art. 113 Rango F/G boundary at MXN 2,975,728.34 / 2,975,728.35"
+    },
+    "cdmxBandJK": {
+      "field": "purchasePriceMxn",
+      "outputId": "cdmxBand",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "55059877.20",
+        "J"
+      ],
+      "at": [
+        "55059877.21",
+        "J"
+      ],
+      "after": [
+        "55059877.22",
+        "K"
+      ],
+      "basis": "CDMX Art. 113 Rango J/K boundary at MXN 55,059,877.21 / 55,059,877.22"
+    }
+  }
+}
