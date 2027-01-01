@@ -99,7 +99,8 @@ const messages = {
     reloadLatest: 'Cargar última',
     overwriteSaved: 'Sobrescribir',
     clearFailedNotice: 'No se pudo limpiar el almacenamiento local.',
-    retryClear: 'Reintentar'
+    retryClear: 'Reintentar',
+    shareApp: "Compartir esta app"
   },
   en: {
     title: 'MX Property ISAI & Notary (2026)',
@@ -199,7 +200,8 @@ const messages = {
     reloadLatest: 'Load latest',
     overwriteSaved: 'Overwrite',
     clearFailedNotice: 'Failed to clear local storage.',
-    retryClear: 'Retry'
+    retryClear: 'Retry',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '墨西哥買房 ISAI 過戶稅與公證費 (2026)',
@@ -299,7 +301,8 @@ const messages = {
     reloadLatest: '載入最新',
     overwriteSaved: '覆寫儲存',
     clearFailedNotice: '清除本機儲存失敗。',
-    retryClear: '重試'
+    retryClear: '重試',
+    shareApp: "分享這個 App"
   }
 };
 

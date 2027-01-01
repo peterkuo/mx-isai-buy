@@ -10,7 +10,7 @@
   <meta property="og:title" content="ISAI y Escrituración México (2026)">
   <meta property="og:description" content="Calculadora offline 2026 de ISAI (CDMX Art. 113 A–K y 5 estados), honorarios notariales + 16% IVA y RPP.">
   <title>ISAI y Escrituración México (2026)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VO2MZM55yTqYH2Tlr+QYtSkuEhAGN0QuYmzbV5qGERU=' 'sha256-SO/PP70hElXm4Q1S6YdjoRvyqke0/TINPd19yBTV1GQ=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-tcIhS9KeGdm4mdommY4awobQKszlPbzUhQQs8ZLhgjo=' 'sha256-VvWbLzx/s/WYKuzhQ92d05JiBITpZKKiGKDSdZZCH8s=' 'sha256-kt+mkN3YW6jI5WPZNd/OYu6zg6x6iAsNXOzSqyHyNs4='; style-src 'sha256-gCnATqvm3CpBegU66B3JBERy8YM8UiOJ0NGTsKwQbKY='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-pB1g4nXdFqVRovInmY+JYbhQ/qWR38OuUUmufT0WZCk=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-tcIhS9KeGdm4mdommY4awobQKszlPbzUhQQs8ZLhgjo=' 'sha256-VvWbLzx/s/WYKuzhQ92d05JiBITpZKKiGKDSdZZCH8s=' 'sha256-xc1lICzUAYoQtBMy/JKFUXTsObDXR2BPXzeFpssjnps='; style-src 'sha256-gCnATqvm3CpBegU66B3JBERy8YM8UiOJ0NGTsKwQbKY='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -643,9 +643,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -749,7 +750,8 @@ const messages = {
     reloadLatest: 'Cargar última',
     overwriteSaved: 'Sobrescribir',
     clearFailedNotice: 'No se pudo limpiar el almacenamiento local.',
-    retryClear: 'Reintentar'
+    retryClear: 'Reintentar',
+    shareApp: "Compartir esta app"
   },
   en: {
     title: 'MX Property ISAI & Notary (2026)',
@@ -849,7 +851,8 @@ const messages = {
     reloadLatest: 'Load latest',
     overwriteSaved: 'Overwrite',
     clearFailedNotice: 'Failed to clear local storage.',
-    retryClear: 'Retry'
+    retryClear: 'Retry',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '墨西哥買房 ISAI 過戶稅與公證費 (2026)',
@@ -949,7 +952,8 @@ const messages = {
     reloadLatest: '載入最新',
     overwriteSaved: '覆寫儲存',
     clearFailedNotice: '清除本機儲存失敗。',
-    retryClear: '重試'
+    retryClear: '重試',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -8772,6 +8776,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
